@@ -29,12 +29,12 @@ export default function ProjectList({ projects }: ProjectListProps) {
     () => projects.find((p) => p.id === initialId) ?? null
   )
   const triggerRef = useRef<HTMLElement | null>(null)
+  const initialIdRef = useRef(initialId)
 
   useEffect(() => {
-    if (initialId && selected) {
+    if (initialIdRef.current) {
       document.getElementById('portfolio')?.scrollIntoView({ behavior: 'smooth' })
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   const visible = expanded ? projects : projects.slice(0, 6)

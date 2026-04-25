@@ -30,10 +30,10 @@ src/
 │       └── TechStackClient.tsx # 카테고리 필터 상태 (Client)
 ├── data/
 │   ├── profile.ts          # 이름, 이메일, GitHub URL, 블로그 URL, PILLARS
-│   ├── career.ts           # 경력·교육 통합 배열 (ExperienceItem[]) — 시간순 작성, sort는 컴포넌트에서
+│   ├── career.ts           # 경력·교육 통합 배열 (CareerItem[]) — 시간순 작성, sort는 컴포넌트에서
 │   ├── certs.ts            # 자격증 목록 (CertItem[])
 │   ├── projects.ts         # 프로젝트 데이터 (ProjectDetail[])
-│   ├── skills.ts           # export const SKILLS: Skill[] — 카테고리 6개
+│   ├── skills.ts           # export const SKILLS: SkillGroup[] — 카테고리 9개
 │   └── blog.ts             # 블로그 포스트 메타데이터 (BlogPost[])
 ├── types/
 │   ├── profile.ts          # PillarItem
@@ -84,8 +84,8 @@ Experience:
 Portfolio:
     Portfolio.tsx(서버) → 프로젝트 데이터 → ProjectList(클라이언트)에 props 전달
     카드 클릭 → useState(selectedProject) → ProjectModal 표시
-    Modal 열기: router.push('?project={id}') + body overflow hidden
-    Modal 닫기: router.replace('/') + body overflow 복원
+    Modal 열기: window.history.pushState('?project={id}') + body overflow hidden
+    Modal 닫기: window.history.replaceState('/') + body overflow 복원
     페이지 로드: useSearchParams()로 초기 project 복원
     ProjectList는 <Suspense>로 감싸야 함 (useSearchParams 요구사항)
 
@@ -99,64 +99,74 @@ Nav:
 ### career.ts
 
 ```ts
-export type ExperienceType = 'work' | 'edu'
-
-export interface ExperienceItem {
-  type: ExperienceType
-  from: string // "2024.01"
-  to: string // "현재" | "2024.12"
-  current?: boolean
-  org: string // 회사명 | 교육기관명
-  role: string // 직책 | 과정명
-  bullets: string[] // 주요 업무/내용
-  stack?: string[] // 기술 태그 (선택)
-  importance?: 'high' | 'normal' // 기본값 'normal'. 타임라인 강조·필터링용
+export interface CareerItem {
+  id: string
+  type?: 'work' | 'education'
+  company: string
+  role: string
+  period: string
+  duration?: string
+  tasks?: string[]
+  stack?: string[]
 }
 
 export interface CertItem {
-  name: string // "정보처리기사"
-  date: string // "2016.05"
-  org: string // "한국산업인력공단"
+  name: string
+  issuedAt: string // "2016.05"
+  org: string
 }
 ```
 
 ### skill.ts
 
 ```ts
-export type SkillCategory = 'all' | 'backend' | 'database' | 'infra' | 'monitoring' | 'frontend'
+export type SkillCategory =
+  | 'Backend' | 'Database' | 'Infra' | 'Messaging' | 'Realtime'
+  | 'Monitoring' | 'Test' | 'Frontend' | 'Tools'
 
-export interface Skill {
-  slug: string        // Simple Icons slug (예: "springboot")
-  name: string        // 표시명 (예: "Spring Boot")
+export interface SkillItem {
+  name: string
+  iconSlug?: string // Simple Icons slug (예: 'spring', 'redis')
+  iconPath?: string // public/icons/skills/ 경로
+}
+
+export interface SkillGroup {
   category: SkillCategory
+  items: SkillItem[]
 }
 
 // data/skills.ts
-export const SKILLS: Skill[] = [ ... ]
+export const SKILLS: SkillGroup[] = [ ... ]
 ```
 
 ### project.ts
 
 ```ts
-export interface Project {
-  id: string
-  icon: string // Simple Icons slug 또는 이모지
-  year: string // "2026"
+export interface ProjectLink {
   title: string
-  description: string
-  stack: string[] // skills.ts의 Skill.name과 일치해야 함
+  url: string
 }
 
-export interface ProjectDetail extends Project {
-  role: string // "BE 1명 · FE 1명"
-  period: string // "2026.01 ~ 2026.02"
-  githubUrl?: string
-  liveUrl?: string
-  problem: string[] // 핵심 문제 (bullet 배열)
-  solution: string[] // 해결 방법 (bullet 배열)
-  result: string[] // 결과 (bullet 배열)
-  features: string[]
-  implementation: string[]
+export interface ProjectDetail {
+  overview: string[]
+  features?: string[]
+  problem: string[]
+  solution: string[]
+  result: string[]
+}
+
+export interface Project {
+  id: string
+  title: string
+  type: 'personal' | 'team' | 'work'
+  period: string
+  members?: string // 예: "1인", "4인 팀"
+  category: 'backend' | 'frontend' | 'fullstack'
+  summary: string
+  icon?: string // public/icons/ 경로
+  techStack: string[] // skills.ts의 SkillItem.name과 일치해야 함
+  links: ProjectLink[]
+  detail: ProjectDetail
 }
 ```
 
@@ -172,15 +182,15 @@ export interface BlogPost {
 
 ## 데이터 일관성
 
-`projects.ts`의 `stack: string[]`은 `skills.ts`의 `Skill.name`과 정확히 일치해야 한다.  
-`lib/utils.ts`의 `getSkillByName(name: string): Skill | undefined`로 런타임 검증 가능.
+`projects.ts`의 `techStack: string[]`은 `skills.ts`의 `SkillItem.name`과 정확히 일치해야 한다.  
+`lib/utils.ts`의 `getSkillByName(name: string): SkillItem | undefined`로 런타임 검증 가능.
 
 ```ts
 // lib/utils.ts
 import { SKILLS } from '@/data/skills'
 
 export function getSkillByName(name: string) {
-  return SKILLS.find((s) => s.name === name)
+  return SKILLS.flatMap((g) => g.items).find((s) => s.name === name)
 }
 ```
 
