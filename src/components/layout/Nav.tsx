@@ -16,7 +16,12 @@ export default function Nav() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [hidden, setHidden] = useState(false)
   const lastY = useRef(0)
+  const firstItemRef = useRef<HTMLAnchorElement>(null)
   const activeId = useActiveSection(SECTION_IDS)
+
+  useEffect(() => {
+    if (menuOpen) firstItemRef.current?.focus()
+  }, [menuOpen])
 
   // 스크롤 내릴 때 숨김, 올릴 때 표시
   useEffect(() => {
@@ -107,9 +112,10 @@ export default function Nav() {
         </div>
         {menuOpen && (
           <div className="mt-1 bg-surface border border-line rounded-2xl overflow-hidden">
-            {NAV_ITEMS.map(({ label, id }) => (
+            {NAV_ITEMS.map(({ label, id }, index) => (
               <a
                 key={id}
+                ref={index === 0 ? firstItemRef : undefined}
                 href={`#${id}`}
                 onClick={() => setMenuOpen(false)}
                 className={`block px-4 py-3 text-sm border-b border-line last:border-0 transition-colors ${

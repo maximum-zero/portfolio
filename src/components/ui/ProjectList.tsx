@@ -1,7 +1,7 @@
 'use client'
 
-import { useState } from 'react'
-import { useRouter, useSearchParams } from 'next/navigation'
+import { useState, useRef, useEffect } from 'react'
+import { useSearchParams } from 'next/navigation'
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
 import Image from 'next/image'
 import type { Project } from '@/types/project'
@@ -19,7 +19,6 @@ const CONTAINER = { hidden: {}, visible: { transition: { staggerChildren: 0.08 }
 const TYPE_LABEL: Record<string, string> = { personal: '개인', team: '팀', work: '업무' }
 
 export default function ProjectList({ projects }: ProjectListProps) {
-  const router = useRouter()
   const searchParams = useSearchParams()
   const reduced = useReducedMotion()
 
@@ -29,18 +28,26 @@ export default function ProjectList({ projects }: ProjectListProps) {
   const [selected, setSelected] = useState<Project | null>(
     () => projects.find((p) => p.id === initialId) ?? null
   )
+  const triggerRef = useRef<HTMLElement | null>(null)
+
+  useEffect(() => {
+    if (initialId && selected) {
+      document.getElementById('portfolio')?.scrollIntoView({ behavior: 'smooth' })
+    }
+  }, [])
 
   const visible = expanded ? projects : projects.slice(0, 6)
   const remaining = projects.length - 6
 
-  function openModal(project: Project) {
+  function openModal(project: Project, trigger?: HTMLElement) {
+    if (trigger) triggerRef.current = trigger
     setSelected(project)
-    router.push(`?project=${project.id}`, { scroll: false })
+    window.history.pushState(null, '', `?project=${project.id}`)
   }
 
   function closeModal() {
     setSelected(null)
-    router.replace('/', { scroll: false })
+    window.history.replaceState(null, '', '/')
   }
 
   function navigate(dir: 'prev' | 'next') {
@@ -66,14 +73,15 @@ export default function ProjectList({ projects }: ProjectListProps) {
           return (
             <motion.button
               key={project.id}
+              aria-label={project.title}
               variants={!isNew && !reduced ? FADE_UP : {}}
               initial={isNew && !reduced ? { opacity: 0, y: 16 } : undefined}
               animate={isNew && !reduced ? { opacity: 1, y: 0 } : undefined}
               transition={
                 isNew && !reduced ? { duration: 0.3, delay: (idx - 6) * 0.08 } : undefined
               }
-              onClick={() => openModal(project)}
-              className="group border border-line rounded-xl p-7 bg-surface text-left flex flex-col gap-5 transition-all duration-300 hover:-translate-y-1 hover:border-ink w-full"
+              onClick={(e) => openModal(project, e.currentTarget)}
+              className="group border border-line rounded-xl p-7 bg-surface text-left flex flex-col gap-5 transition-all duration-300 hover:-translate-y-1 hover:border-ink w-full cursor-pointer"
               style={{ minHeight: '280px' }}
             >
               {/* 카드 헤더 */}
@@ -147,7 +155,7 @@ export default function ProjectList({ projects }: ProjectListProps) {
         <div className="text-center mt-9">
           <button
             onClick={() => setExpanded(true)}
-            className="inline-flex items-center gap-2 px-5 py-2.5 border border-line rounded-full font-mono text-sm text-ink-muted hover:text-ink hover:border-ink transition-colors"
+            className="inline-flex items-center gap-2 px-5 py-2.5 border border-line rounded-full font-mono text-sm text-ink-muted hover:text-ink hover:border-ink transition-colors cursor-pointer"
           >
             더보기
             <span className="text-xs text-ink-disabled">+{remaining}</span>
@@ -164,6 +172,7 @@ export default function ProjectList({ projects }: ProjectListProps) {
             onClose={closeModal}
             onPrev={selectedIdx > 0 ? () => navigate('prev') : undefined}
             onNext={selectedIdx < projects.length - 1 ? () => navigate('next') : undefined}
+            triggerRef={triggerRef as React.RefObject<HTMLElement>}
           />
         )}
       </AnimatePresence>

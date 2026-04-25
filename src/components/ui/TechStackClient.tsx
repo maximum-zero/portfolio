@@ -46,11 +46,14 @@ export default function TechStackClient({ skills }: TechStackClientProps) {
     g.items.map((item) => ({ ...item, filterKey: CAT_TO_FILTER[g.category] }))
   )
 
+  const activeLabel = FILTER_TABS.find((t) => t.key === active)?.label ?? '전체'
+
   return (
     <div>
       {/* 필터 탭 — pill 컨테이너 */}
       <div className="mb-12 overflow-x-auto pb-1 scrollbar-hide">
         <div
+          role="tablist"
           className="flex flex-nowrap gap-1 p-1.5 rounded-full w-max mx-auto"
           style={{ background: 'var(--color-card)' }}
         >
@@ -60,7 +63,7 @@ export default function TechStackClient({ skills }: TechStackClientProps) {
               onClick={() => setActive(key)}
               role="tab"
               aria-selected={active === key}
-              className={`px-4 py-2 rounded-full text-[13px] font-medium whitespace-nowrap transition-colors duration-200 ${
+              className={`px-4 py-2 rounded-full text-[13px] font-medium whitespace-nowrap transition-colors duration-200 cursor-pointer ${
                 active === key
                   ? 'bg-ink text-surface'
                   : 'text-ink-muted hover:text-ink bg-transparent'
@@ -74,6 +77,8 @@ export default function TechStackClient({ skills }: TechStackClientProps) {
 
       {/* 플랫 그리드 */}
       <motion.div
+        role="tabpanel"
+        aria-label={`${activeLabel} 기술 목록`}
         className="grid gap-1 md:gap-2 justify-center grid-techstack"
         variants={CONTAINER}
         initial="hidden"

@@ -1,0 +1,24 @@
+{
+  "project": "maximum0 포트폴리오",
+  "phase": "4-a11y",
+  "steps": [
+    {
+      "step": 0,
+      "name": "modal-a11y",
+      "status": "completed",
+      "started_at": "2026-04-23T22:34:55+0900",
+      "summary": "ProjectModal에 WAI-ARIA 다이얼로그 패턴(role/aria-modal/aria-labelledby), 초기 focus 이동(closeRef), Tab focus trap, 닫기 후 triggerRef 복귀, 이전/다음 aria-label 적용 + Hero/profile role을 Backend Engineer/백엔드 개발자로 수정하여 기존 실패 테스트 복구",
+      "completed_at": "2026-04-23T22:45:42+0900"
+    },
+    {
+      "step": 1,
+      "name": "interactive-a11y",
+      "status": "completed",
+      "started_at": "2026-04-24T02:25:52+0900",
+      "summary": "skip nav 링크(layout.tsx) + main#main-content(page.tsx), 프로젝트 카드 aria-label + cursor-pointer(ProjectList), TechStack 탭 role=tablist/tabpanel + cursor-pointer(TechStackClient), 모바일 메뉴 firstItemRef focus 이동(Nav) 적용",
+      "completed_at": "2026-04-24T02:29:37+0900"
+    }
+  ],
+  "created_at": "2026-04-23T22:34:55+0900",
+  "completed_at": "2026-04-25T19:29:52+0900"
+}
