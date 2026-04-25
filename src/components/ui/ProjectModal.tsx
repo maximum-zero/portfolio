@@ -24,6 +24,7 @@ function ProjectIcon({ icon, title }: { icon?: string; title: string }) {
         width={40}
         height={40}
         className="object-contain w-8 h-8 sm:w-10 sm:h-10"
+        style={{ width: 'auto', height: 'auto' }}
       />
     )
   }

@@ -49,6 +49,7 @@ export default function RootLayout({
     <html
       lang="ko"
       data-mode="light"
+      data-scroll-behavior="smooth"
       className={`${spaceGrotesk.variable} ${pretendard.variable} ${jetbrainsMono.variable}`}
     >
       <head>
