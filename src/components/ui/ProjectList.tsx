@@ -34,6 +34,7 @@ export default function ProjectList({ projects }: ProjectListProps) {
     if (initialId && selected) {
       document.getElementById('portfolio')?.scrollIntoView({ behavior: 'smooth' })
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   const visible = expanded ? projects : projects.slice(0, 6)
