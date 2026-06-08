@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect } from 'react'
+import { useCallback, useEffect, useRef, type RefObject } from 'react'
 import Image from 'next/image'
 import { motion } from 'framer-motion'
 import type { Project } from '@/types/project'
@@ -12,6 +12,7 @@ interface ProjectModalProps {
   onClose: () => void
   onPrev?: () => void
   onNext?: () => void
+  triggerRef?: RefObject<HTMLElement | null>
 }
 
 function ProjectIcon({ icon, title }: { icon?: string; title: string }) {
@@ -23,6 +24,7 @@ function ProjectIcon({ icon, title }: { icon?: string; title: string }) {
         width={40}
         height={40}
         className="object-contain w-8 h-8 sm:w-10 sm:h-10"
+        sizes="40px"
       />
     )
   }
@@ -84,20 +86,64 @@ function SectionBlock({ label, items }: { label: string; items: string[] }) {
   )
 }
 
-export default function ProjectModal({ project, onClose, onPrev, onNext }: ProjectModalProps) {
+export default function ProjectModal({
+  project,
+  onClose,
+  onPrev,
+  onNext,
+  triggerRef,
+}: ProjectModalProps) {
+  const closeRef = useRef<HTMLButtonElement>(null)
+  const modalRef = useRef<HTMLDivElement>(null)
+
+  const restoreTriggerFocus = useCallback(() => {
+    triggerRef?.current?.focus()
+  }, [triggerRef])
+
+  function handleClose() {
+    onClose()
+    restoreTriggerFocus()
+  }
+
   useEffect(() => {
+    const previousOverflow = document.body.style.overflow
+    closeRef.current?.focus()
     document.body.style.overflow = 'hidden'
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose()
+      if (e.key === 'Escape') {
+        onClose()
+        restoreTriggerFocus()
+      }
       if (e.key === 'ArrowLeft') onPrev?.()
       if (e.key === 'ArrowRight') onNext?.()
+      if (e.key === 'Tab') {
+        const modal = modalRef.current
+        if (!modal) return
+        const focusable = Array.from(
+          modal.querySelectorAll<HTMLElement>('button, a[href], [tabindex]:not([tabindex="-1"])')
+        ).filter((el) => !el.hasAttribute('disabled'))
+        if (focusable.length === 0) return
+        const first = focusable[0]
+        const last = focusable[focusable.length - 1]
+        if (e.shiftKey) {
+          if (document.activeElement === first) {
+            e.preventDefault()
+            last.focus()
+          }
+        } else {
+          if (document.activeElement === last) {
+            e.preventDefault()
+            first.focus()
+          }
+        }
+      }
     }
     window.addEventListener('keydown', onKey)
     return () => {
-      document.body.style.overflow = ''
+      document.body.style.overflow = previousOverflow
       window.removeEventListener('keydown', onKey)
     }
-  }, [onClose, onPrev, onNext])
+  }, [onClose, onPrev, onNext, restoreTriggerFocus])
 
   const links = project.links.filter((l) => l.url)
 
@@ -105,9 +151,13 @@ export default function ProjectModal({ project, onClose, onPrev, onNext }: Proje
     <div
       className="fixed inset-0 z-50 grid place-items-center p-0 sm:p-6"
       style={{ background: 'rgba(15,15,15,0.6)' }}
-      onClick={onClose}
+      onClick={handleClose}
     >
       <motion.div
+        ref={modalRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="modal-title"
         className="relative w-full max-w-3xl h-[100dvh] sm:h-auto sm:max-h-[90vh] overflow-y-auto rounded-none sm:rounded-2xl modal-scroll"
         style={{ background: 'var(--color-surface)', boxShadow: '0 24px 72px rgba(0,0,0,0.3)' }}
         initial={{ opacity: 0, scale: 0.95 }}
@@ -119,7 +169,8 @@ export default function ProjectModal({ project, onClose, onPrev, onNext }: Proje
         {/* 닫기 */}
         <div className="sticky top-0 z-10 flex justify-end px-4 sm:px-6 pt-4 sm:pt-5 pb-2 bg-surface">
           <button
-            onClick={onClose}
+            ref={closeRef}
+            onClick={handleClose}
             aria-label="닫기"
             className="w-8 h-8 grid place-items-center rounded-full border border-line text-ink-muted hover:text-ink hover:border-ink transition-colors"
           >
@@ -143,6 +194,7 @@ export default function ProjectModal({ project, onClose, onPrev, onNext }: Proje
             <ProjectIcon icon={project.icon} title={project.title} />
             <div className="mt-4">
               <h2
+                id="modal-title"
                 className="font-display font-bold text-ink leading-tight"
                 style={{ fontSize: 'clamp(24px, 4vw, 36px)', letterSpacing: '-0.02em' }}
               >
@@ -256,6 +308,7 @@ export default function ProjectModal({ project, onClose, onPrev, onNext }: Proje
               {onPrev ? (
                 <button
                   onClick={onPrev}
+                  aria-label="이전 프로젝트"
                   className="font-mono text-xs text-ink-muted hover:text-ink transition-colors"
                 >
                   ← 이전
@@ -266,6 +319,7 @@ export default function ProjectModal({ project, onClose, onPrev, onNext }: Proje
               {onNext && (
                 <button
                   onClick={onNext}
+                  aria-label="다음 프로젝트"
                   className="font-mono text-xs text-ink-muted hover:text-ink transition-colors"
                 >
                   다음 →

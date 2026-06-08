@@ -49,6 +49,7 @@ export default function RootLayout({
     <html
       lang="ko"
       data-mode="light"
+      data-scroll-behavior="smooth"
       className={`${spaceGrotesk.variable} ${pretendard.variable} ${jetbrainsMono.variable}`}
     >
       <head>
@@ -59,6 +60,12 @@ export default function RootLayout({
         />
       </head>
       <body>
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:px-4 focus:py-2 focus:bg-surface focus:border focus:border-line focus:rounded-lg focus:text-sm focus:font-mono"
+        >
+          본문으로 바로가기
+        </a>
         <Nav />
         {children}
         <FloatingActions />

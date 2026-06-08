@@ -16,7 +16,7 @@ describe('Hero', () => {
 
   it('eyebrow 텍스트를 렌더한다', () => {
     render(<Hero />)
-    expect(screen.getByText(/Backend Engineer/)).toBeTruthy()
+    expect(screen.getByText(/Fullstack Engineer/)).toBeTruthy()
   })
 
   it('meta row를 렌더한다', () => {

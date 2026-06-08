@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect, useRef } from 'react'
+import Link from 'next/link'
 import { useActiveSection } from '@/hooks/useActiveSection'
 
 const NAV_ITEMS = [
@@ -16,7 +17,12 @@ export default function Nav() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [hidden, setHidden] = useState(false)
   const lastY = useRef(0)
+  const firstItemRef = useRef<HTMLAnchorElement>(null)
   const activeId = useActiveSection(SECTION_IDS)
+
+  useEffect(() => {
+    if (menuOpen) firstItemRef.current?.focus()
+  }, [menuOpen])
 
   // 스크롤 내릴 때 숨김, 올릴 때 표시
   useEffect(() => {
@@ -42,13 +48,13 @@ export default function Nav() {
           boxShadow: '0 6px 24px rgba(0,0,0,0.04)',
         }}
       >
-        <a
-          href="#"
+        <Link
+          href="/"
           className="flex items-center gap-2 px-3.5 py-2 font-mono text-xs font-semibold tracking-[0.04em] text-ink border-r border-line mr-1 hover:text-accent transition-colors"
         >
           <span className="w-2.5 h-2.5 rounded-full bg-accent flex-shrink-0" />
           maximum0
-        </a>
+        </Link>
         {NAV_ITEMS.map(({ label, id }) => (
           <a
             key={id}
@@ -68,13 +74,13 @@ export default function Nav() {
           className="flex items-center justify-between px-4 py-3 border border-line rounded-2xl"
           style={{ background: 'var(--color-surface-glass)' }}
         >
-          <a
-            href="#"
+          <Link
+            href="/"
             className="flex items-center gap-2 font-mono text-xs font-semibold tracking-[0.04em] text-ink"
           >
             <span className="w-2.5 h-2.5 rounded-full bg-accent flex-shrink-0" />
             maximum0
-          </a>
+          </Link>
           <button
             onClick={() => setMenuOpen((prev) => !prev)}
             aria-label={menuOpen ? '메뉴 닫기' : '메뉴 열기'}
@@ -107,9 +113,10 @@ export default function Nav() {
         </div>
         {menuOpen && (
           <div className="mt-1 bg-surface border border-line rounded-2xl overflow-hidden">
-            {NAV_ITEMS.map(({ label, id }) => (
+            {NAV_ITEMS.map(({ label, id }, index) => (
               <a
                 key={id}
+                ref={index === 0 ? firstItemRef : undefined}
                 href={`#${id}`}
                 onClick={() => setMenuOpen(false)}
                 className={`block px-4 py-3 text-sm border-b border-line last:border-0 transition-colors ${
