@@ -51,13 +51,15 @@
 ### ADR-005: 프로젝트 상세를 중앙 팝업 Modal로 처리 + URL 공유
 
 **결정**: 프로젝트 카드 클릭 시 중앙 팝업 Modal 표시. Modal 열릴 때 `?project={id}` 쿼리 스트링 추가  
-**이유**: 단일 페이지 흐름을 끊지 않으면서 상세 정보를 충분히 보여줄 수 있다. `useSearchParams` + `useRouter`로 URL을 관리하면 Next.js 라우팅과 충돌 없이 특정 프로젝트 직링크 공유가 가능해진다  
+**이유**: 단일 페이지 흐름을 끊지 않으면서 상세 정보를 충분히 보여줄 수 있다. URL 쿼리 스트링으로 특정 프로젝트 직링크 공유가 가능해진다  
 **구현**:
 
-- `ProjectList.tsx`: `useSearchParams()`로 초기 project ID 복원, `router.push('?project={id}')`로 열기, `router.replace('/')`로 닫기
+- `ProjectList.tsx`: `useSearchParams()`로 초기 project ID 복원, `window.history.pushState(null, '', '?project={id}')`로 열기, `window.history.replaceState(null, '', '/')`로 닫기
+- `router.push` 대신 History API를 직접 사용 — `router.push`는 Next.js scroll restoration을 트리거해 페이지 상단으로 이동하는 버그 발생
 - `ProjectList.tsx`는 `<Suspense>`로 감싸야 함 (`useSearchParams` 요구사항)
 - Modal 열릴 때 `document.body.style.overflow = 'hidden'`, 닫힐 때 복원 (스크롤 락)
-  **트레이드오프**: SSR 단계에서 Modal 콘텐츠를 서버 렌더하지 않음. 단, 포트폴리오 특성상 SEO보다 공유 편의가 우선
+
+**트레이드오프**: SSR 단계에서 Modal 콘텐츠를 서버 렌더하지 않음. 단, 포트폴리오 특성상 SEO보다 공유 편의가 우선
 
 ---
 
