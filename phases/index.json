@@ -19,6 +19,11 @@
       "dir": "3-deployment",
       "status": "completed",
       "completed_at": "2026-04-21T13:37:15+0900"
+    },
+    {
+      "dir": "4-a11y",
+      "status": "completed",
+      "completed_at": "2026-04-25T19:29:52+0900"
     }
   ]
 }
