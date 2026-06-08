@@ -11,7 +11,7 @@ import Contact from '@/components/sections/Contact'
 export default function Home() {
   return (
     <>
-      <main style={{ width: 'var(--container)', margin: '0 auto' }}>
+      <main id="main-content" style={{ width: 'var(--container)', margin: '0 auto' }}>
         <Hero />
         <CoreStrengths />
         <TechStack />
